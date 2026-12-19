@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="YYY 的书桌，分享编程笔记、学习方法和实用资源。">
+  <meta name="referrer" content="no-referrer">
+  <title>YYY 的书桌 · 学习笔记与资源</title>
+  <link rel="icon" type="image/svg+xml" href="assets/book.svg">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="catalog.js" defer></script>
+  <script src="assets/markdown-it.min.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到正文</a>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="#home"><img src="assets/book.svg" width="42" height="42" alt="">YYY 的书桌</a>
+      <nav aria-label="站点导航">
+        <a href="#home">首页</a>
+        <a href="#notes">学习笔记</a>
+        <a href="#resources">资源库</a>
+        <a href="#about">关于我</a>
+      </nav>
+      <div class="actions">
+        <a class="iconBtn github" href="https://github.com/yyy12316/study-notes" target="_blank" rel="noopener" title="GitHub 仓库" aria-label="GitHub 仓库" data-icon="github"></a>
+        <button class="iconBtn" type="button" id="theme" aria-label="切换深色模式" data-icon="moon"></button>
+        <button class="upload" type="button" id="upload" data-icon="upload">上传</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <section id="intro" class="intro">
+      <div class="welcome">
+        <h1>你好，我是 <span>YYY<svg aria-hidden="true" viewBox="0 0 159 18"><path fill="#eeb652" d="M2 11 Q62 -1 142 5 Q162 7 152 10 Q118 7 69 12 Q38 14 4 17 Q-2 17 2 11Z"/><path fill="#edb047" d="M47 12Q96 8 137 14 Q95 12 39 16Z"/></svg></span></h1>
+        <p>在这里记录学习笔记，分享实用的工具与资源。</p>
+        <div id="searchHome"></div>
+      </div>
+      <img class="art" src="assets/desk.webp" width="1776" height="880" alt="一只橘猫趴在书堆上打盹，旁边有咖啡和绿植" fetchpriority="high">
+    </section>
+    <section id="shelf" hidden>
+      <div class="libraryTop"><h1></h1><div id="searchLibrary"></div></div>
+      <div class="filters" aria-label="内容筛选"></div>
+    </section>
+    <div class="search" role="search" data-icon="search">
+      <input aria-label="搜索笔记和资源" type="search" placeholder="搜索笔记和资源..." autocomplete="off" maxlength="120" id="query" aria-keyshortcuts="/">
+      <button id="erase" class="iconBtn" aria-label="清空搜索" data-icon="close" hidden></button>
+      <kbd>/</kbd>
+    </div>
+    <div id="views">
+      <noscript>请启用 JavaScript 查看笔记和资源列表。</noscript>
+    </div>
+    <div id="message" role="status" class="sr"></div>
+  </main>
+  <footer class="wrap">
+    <span>© <span id="year"></span> YYY 的书桌</span>
+    <a href="https://github.com/yyy12316/study-notes" target="_blank" rel="noopener" data-icon="github">GitHub</a>
+  </footer>
+  <dialog aria-labelledby="uploadTitle" id="publish">
+    <div class="dialogTitle"><h2 id="uploadTitle">发布到书桌</h2><button class="iconBtn" type="button" data-icon="close" aria-label="关闭"></button></div>
+    <p>用有写入权限的 GitHub 账号提交文件。网站更新后，所有人都能看到这些内容。</p>
+    <div id="destinations"></div>
+    <p class="small">请勿上传密码、私人资料或未经许可的文件。单个文件建议小于 25 MiB。</p>
+  </dialog>
+</body>
+</html>
