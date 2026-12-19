@@ -1,5 +1,5 @@
 /** Rebuild the offline index, or stage the Pages artifact with --publish. No npm install needed. */
-import { readFileSync, readdirSync, writeFileSync, statSync, cpSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, statSync, cpSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, extname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -9,6 +9,7 @@ const repo = process.env.GITHUB_REPOSITORY || 'yyy12316/study-notes';
 const branch = 'main';
 const notes = [], files = [], paths = [];
 function* walk(dir) {
+  if (!existsSync(dir)) return;
   for (const item of readdirSync(dir,{withFileTypes:true})) {
     if (item.name.startsWith('.') || /^(?:Thumbs\.db|desktop\.ini)$/i.test(item.name)) continue;
     const path = dir + '/' + item.name;
@@ -27,7 +28,7 @@ function modified(path) {
 }
 const day = ms => new Date(ms + 8*3600*1000).toISOString().slice(0,10);
 const nameOf = path => basename(path,extname(path)).replace(/^\d{4}-\d\d-\d\d[-_ ]/, '').replaceAll('_',' ');
-for (const path of walk('notes')) {
+for (const path of walk('security/notes')) {
   if (!/\.(md|markdown|txt)$/i.test(path)) {
     if (/\.(jpe?g|webp|png|gif|avif)$/i.test(path)) paths.push(path);
     continue;
@@ -50,11 +51,11 @@ for (const path of walk('notes')) {
   if (h1 && h1[1].trim()===title) text = text.slice(h1[0].length);
   const updated = modified(path);
   const date = /^\d{4}-\d\d-\d\d$/.test(meta.date) ? meta.date : day(updated);
-  const tag = meta.tag || (path.split('/').length>2 ? basename(dirname(path)) : '随笔');
+  const tag = meta.tag || (path.split('/').length>3 ? basename(dirname(path)) : '安全随笔');
   notes.push({path,title,tag,date,text,plain,updated});
   paths.push(path);
 }
-for (const path of walk('resources')) {
+for (const path of walk('security/resources')) {
   const ext = extname(path).slice(1).toUpperCase() || 'FILE';
   const title = nameOf(path);
   files.push({path,title,ext,bytes:statSync(path).size,updated:modified(path)});
@@ -67,7 +68,7 @@ let output='.';
 if (publish) {
   output = '_site';
   mkdirSync(output,{recursive:true});
-  for (const asset of ['index.html',...walk('assets'),...paths]) {
+  for (const asset of ['index.html',...[...walk('assets')].filter(p=>p!=='assets/desk.webp'),...paths]) {
     const dest = output+'/'+asset;
     mkdirSync(dirname(dest),{recursive:true});
     cpSync(asset,dest);

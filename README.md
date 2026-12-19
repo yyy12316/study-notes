@@ -1,11 +1,19 @@
-# YYY 的书桌
+# YYY 的安全手记 · 网络攻防与渗透测试
 
-[打开网站](https://yyy12316.github.io/study-notes/) · [在线写笔记](https://github.com/yyy12316/study-notes/new/main/notes) · [上传笔记](https://github.com/yyy12316/study-notes/upload/main/notes) · [上传资源](https://github.com/yyy12316/study-notes/upload/main/resources)
+[打开网站](https://yyy12316.github.io/study-notes/) · [在线写笔记](https://github.com/yyy12316/study-notes/new/main/security/notes) · [上传笔记](https://github.com/yyy12316/study-notes/upload/main/security/notes) · [上传资源](https://github.com/yyy12316/study-notes/upload/main/security/resources)
+
+## 跟着案例学习
+
+[学习路线](https://yyy12316.github.io/study-notes/#route) · [六道案例自测](https://yyy12316.github.io/study-notes/#quiz) · [资源库](https://yyy12316.github.io/study-notes/#resources)
+
+六篇笔记围绕虚构的「海岛图书馆」展开，依次讨论授权范围、HTTP 状态码、权限矩阵、登录日志、会话和复测报告。下载日志练习包后可用文本编辑器离线完成练习。案例和身份代号均为模拟数据。自测在浏览器内完成，无须登录。
+
+只在明确授权的范围内开展评估。不要上传真实的审计记录、令牌、未公开的漏洞或包含敏感信息的报告。
 
 ## 发布内容
 
 1. 登录有写入权限的 GitHub 账号，在网站右上角点「上传」。
-2. 写新笔记时用 `.md` 后缀命名。已有的 `.md`、`.markdown` 或 UTF-8 编码的 `.txt` 文件可以直接上传到 `notes/`。PDF、压缩包、模板等下载文件放在 `resources/`。
+2. 写新笔记时用 `.md` 后缀命名。已有的 `.md`、`.markdown` 或 UTF-8 编码的 `.txt` 文件可以直接上传到 `security/notes/`。PDF、压缩包、模板等下载文件放在 `security/resources/`。
 3. 在 GitHub 点 **Commit changes**，提交到 `main`。若通过分支提交，需要把它合并到 `main`。
 4. 在 [Actions](https://github.com/yyy12316/study-notes/actions) 查看发布进度。绿色对勾出现后刷新网页，目录会自动更新。
 
@@ -13,21 +21,23 @@
 
 ## 笔记格式
 
-可以直接从一级标题开始，标题缺省时使用文件名。日期默认取文件最近一次提交的北京时间；标签默认取子目录名，直接放在 `notes/` 下时默认为「随笔」。如需指定日期和标签，请在笔记开头写入下面的可选内容。
+可以直接从一级标题开始，标题缺省时使用文件名。日期默认取文件最近一次提交的北京时间；标签默认取子目录名，直接放在 `security/notes/` 下时默认为「安全随笔」。如需指定日期和标签，请在笔记开头写入下面的可选内容。
 
 ```markdown
 ---
-tag: 读书
+tag: Web 安全
 date: 2026-12-19
 ---
-# 章节标题
+# 如何评审借阅单访问权限
 
-## 本章最重要的一个问题
+## 哪些用户有权访问这条记录？
 
 这里写下自己的解释。
 ```
 
 笔记中的相对链接从当前笔记所在目录开始解析。把插图放到笔记旁边，例如用 `![示意图](diagram.png)` 引用。支持 PNG、JPG、GIF、WebP 和 AVIF。原始 HTML 以文本形式显示。资源文件的标题取自文件名，便于直接搜索和下载。
+
+旧版的根目录 notes/ 和 resources/ 仅保留作历史示例，不会出现在新站的列表中。新增内容请使用上方的上传入口。
 
 ## 本地预览与维护
 
