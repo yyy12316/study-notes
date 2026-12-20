@@ -2,11 +2,11 @@
 
 [打开网站](https://yyy12316.github.io/study-notes/) · [在线写笔记](https://github.com/yyy12316/study-notes/new/main/security/notes) · [上传笔记](https://github.com/yyy12316/study-notes/upload/main/security/notes) · [上传资源](https://github.com/yyy12316/study-notes/upload/main/security/resources)
 
-## 跟着案例学习
+## 两条学习路线
 
-[学习路线](https://yyy12316.github.io/study-notes/#route) · [六道案例自测](https://yyy12316.github.io/study-notes/#quiz) · [资源库](https://yyy12316.github.io/study-notes/#resources)
+[攻防基础 · 6 课](https://yyy12316.github.io/study-notes/#route) · [CTF 入门 · 8 周](https://yyy12316.github.io/study-notes/#ctf) · [完整讲义](security/notes/ctf-roadmap.md) · [资源库](https://yyy12316.github.io/study-notes/#resources)
 
-六篇笔记围绕虚构的「海岛图书馆」展开，依次讨论授权范围、HTTP 状态码、权限矩阵、登录日志、会话和复测报告。下载日志练习包后可用文本编辑器离线完成练习。案例和身份代号均为模拟数据。自测在浏览器内完成，无须登录。
+六篇攻防笔记以虚构的海岛图书馆为例，涵盖授权、HTTP、权限评审、日志、会话和复测。CTF 路线按周整理学习目标与示例推演，支持分周阅读和下载。
 
 只在明确授权的范围内开展评估。不要上传真实的审计记录、令牌、未公开的漏洞或包含敏感信息的报告。
 
@@ -50,5 +50,7 @@ node build.mjs
 使用 `node build.mjs --publish` 在干净的工作目录中生成 `_site/`。发布配置位于 `.github/workflows/pages.yml`，Pages 的 Source 选择 GitHub Actions。发布任务只在 `main` 有新提交或手动触发时运行。
 
 首页文案在 `index.html`，「关于我」在 `assets/app.js`，配色在 `assets/style.css`。示例笔记和资源均可替换。若复制此项目，记得同步修改仓库地址和署名。
+
+分周阅读直接使用 `security/notes/ctf-roadmap.md`。请保留八个「第 N 周 · 主题」二级标题。
 
 Markdown 解析使用随站提供的 [markdown-it](https://github.com/markdown-it/markdown-it) 15.1.1，许可见 [MIT License](assets/markdown-it-LICENSE.txt)。

@@ -7,6 +7,7 @@ const esc = value => String(value).replace(/[&<>"']/g, ch => ({
 })[ch]);
 const pathURL = path => path.split('/').map(encodeURIComponent).join('/');
 const paths = {
+  flag: 'M5 21V4q4-3 8-1t8 0v10q-4 2-8 0t-8 1',
   shield: 'M12 2Q7 5 3 5v6q0 7 9 11 9-4 9-11V5q-4 0-9-3Zm-4 10 3 3 5-6',
   globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2C6 8 6 16 12 22 18 16 18 8 12 2Z',
   lock: 'M6 10h12q2 0 2 2v8q0 2-2 2H6q-2 0-2-2v-8q0-2 2-2ZM7 10V7a5 5 0 0 1 10 0v3m-5 5v2',
@@ -61,17 +62,20 @@ dialog.addEventListener('click', event => {
   const r = dialog.getBoundingClientRect();
   if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
 });
-$('#destinations').innerHTML = [
-  ['pen','写一篇笔记','在 GitHub 编辑，以 .md 结尾命名', `new/${branch}/security/notes`],
-  ['notes','上传学习笔记','Markdown 或纯文本文件，支持多选',`upload/${branch}/security/notes`],
+const destinations = [
+  ['pen','写笔记','在 GitHub 编辑，以 .md 结尾命名', `new/${branch}/security/notes`],
+  ['notes','上传笔记','Markdown 或纯文本文件，支持多选',`upload/${branch}/security/notes`],
   ['folder','上传资源','PDF、图片、压缩包等文件',`upload/${branch}/security/resources`]
-].map(([key,title,desc,url])=> `<a href="${base}/${url}" target="_blank" rel="noopener">${icon(key,24)}<div><b>${title}</b><small>${desc}</small></div>${icon('external',18)}</a>`).join('');
+];
+$('.studyLinks').innerHTML = destinations.map(([key,title,,url])=> `<a href="${base}/${url}" target="_blank" rel="noopener">${icon(key,17)}${title}</a>`).join('');
+$('#destinations').innerHTML = destinations.map(([key,title,desc,url])=> `<a href="${base}/${url}" target="_blank" rel="noopener">${icon(key,24)}<div><b>${title}</b><small>${desc}</small></div>${icon('external',18)}</a>`).join('');
 
 const input = $('#query');
 const search = $('.search');
 const view = $('#views');
 let page = 'home', filter = '', previousList = '#notes';
 const categories = [
+  [/CTF/i,'flag','gold'],
   [/报告|复测/,'document','gold'], [/渗透测试|授权/,'shield','mint'], [/网络基础|HTTPS/i,'globe','blue'],
   [/日志分析|审计/,'pulse','orange'], [/Web 安全|会话|权限/i,'lock','violet']
 ];
@@ -147,21 +151,28 @@ const safeLink = md.validateLink;
 md.validateLink = link => safeLink(link) && !/^(?!https?:|mailto:)[a-z][a-z\d+.-]*:/i.test(link);
 function article(n) {
   view.className = 'reading';
-  const back = `<a class="return" href="${previousList}">${icon('left',18)}返回${({'#home':'首页','#notes':'笔记列表','#quiz':'案例自测','#route':'学习路线'})[previousList]}</a>`;
+  const from = previousList.startsWith('#ctf') ? 'CTF 路线' : ({'#home':'首页','#notes':'笔记列表','#route':'学习路线'})[previousList];
+  const back = `<a class="return" href="${previousList}">${icon('left',18)}返回${from}</a>`;
   if (!n) { view.innerHTML = back+'<h2>没有找到这篇笔记</h2>'; return }
   document.title = n.title+' · YYY 的安全手记';
   const body = n.plain ? `<pre class="plain">${esc(n.text)}</pre>` : md.render(n.text);
   view.innerHTML = `<div class="readerTop">${back}<a href="${esc(pathURL(n.path))}" download>${icon('download',17)}下载原文</a></div>
     <article class="card"><h1>${esc(n.title)}</h1><div class="meta"><span class="tag mint">${esc(n.tag)}</span><span>${icon('date',15)}${n.date}</span></div><div class="prose">${body}</div></article>`;
-const order = course.findIndex(unit=>unit.file===n.path);
+  if (n.path === ctfPath) {
+    view.querySelector('.meta').insertAdjacentHTML('beforeend','<a href="#ctf" class="return">分周阅读 '+icon('arrow',16)+'</a>');
+  }
+  const order = course.findIndex(unit=>unit.file===n.path);
   if(order>=0) {
     const following=course[order+1];
-    const url=following?unitLink(following):'#quiz';
+    const url=following?unitLink(following):'#ctf';
     const file=files.find(f=>f.title===course[order].attachment);
     const resource=file?`<a href="${esc(pathURL(file.path))}" download>${icon('download',17)}${esc(file.title)}</a>`:'<a href="#resources">配套资料</a>';
-    view.insertAdjacentHTML('beforeend',`<div class="readerTop nextStep">${resource}<a href="${url}">${following?'下一课 · '+following.label:'开始案例自测'}${icon('arrow',18)}</a></div>`);
+    view.insertAdjacentHTML('beforeend',`<div class="readerTop nextStep">${resource}<a href="${url}">${following?'下一课 · '+following.label:'继续阅读 · CTF 入门'}${icon('arrow',18)}</a></div>`);
   }
 
+  resolveLinks(n);
+}
+function resolveLinks(n) {
   const origin = new URL(pathURL(n.path), location.href);
   view.querySelectorAll('.prose a,.prose img').forEach(node=>{
     const attr = node.tagName==='A'?'href':'src';
@@ -181,106 +192,98 @@ const order = course.findIndex(unit=>unit.file===n.path);
 }
 const course = [
   {
-    file:'01-scope.md',label:'授权范围',attachment:'授权与范围确认单',
-    question:'图书馆的演练页面跳转到第三方登录平台，授权书只列出了教学副本。此时怎么做？',
-    options:['在原时间窗口内继续','暂停相关操作，先请负责人确认授权范围','只要页面有图书馆标志就可以继续'],answer:1,
-    why:'跳转不会自动扩展授权。记录时间与出现地点，先确认第三方服务是否也有书面许可。'
+    file:'01-scope.md',label:'授权范围',attachment:'授权与范围确认单'
   },
   {
-    file:'02-http.md',label:'网络协议',attachment:'HTTP 状态码速查表',
-    question:'网关给出 429 响应，日志中还有一条“短时请求超额”的记录。最有依据的判断是什么？',
-    options:['请求触发了频率限制','读者的账号已被注销','应用数据库发生了故障'],answer:0,
-    why:'429 表示一定时间内请求过多。网关记录支持限流这一解释，账号状态和数据库健康仍需其他证据。'
+    file:'02-http.md',label:'网络协议',attachment:'HTTP 状态码速查表'
   },
   {
-    file:'03-access.md',label:'权限评审',attachment:'Web 安全评审清单',
-    question:'读者只能查看自己的借阅单。小林和小夏都是读者，服务端还需要检查什么？',
-    options:['两人的界面是否相同','页面是否隐藏了查看按钮','当前读者是否拥有这张借阅单'],answer:2,
-    why:'角色相同不代表能访问同一份记录。服务端应在每次决定时核对当前主体、动作及资源归属。'
+    file:'03-access.md',label:'权限评审',attachment:'Web 安全评审清单'
   },
   {
-    file:'04-logs.md',label:'日志分析',attachment:'登录日志分析练习包',
-    question:'U17 连续认证失败三次，七秒后 U42 登录成功。仅凭这四条记录可以确认什么？',
-    options:['U17 已被接管','成功事件属于另一账号，U17 的后续状态未知','U17 和 U42 是同一位操作者'],answer:1,
-    why:'时间接近无法证明身份相同。先按账号和关联号分组，再核对相邻时段的认证记录。'
+    file:'04-logs.md',label:'日志分析',attachment:'登录日志分析练习包'
   },
   {
-    file:'05-session.md',label:'会话管理',attachment:'Web 安全评审清单',
-    question:'退出后页面回到了登录界面。哪份补充证据最能说明原来的会话确实已经失效？',
-    options:['服务端记录会话已撤销，回归测试也拒绝了原会话','页面上出现了登录按钮','浏览器地址栏显示 HTTPS'],answer:0,
-    why:'服务端状态和实际访问结果可以互相验证。页面变化和传输加密都不能单独证明会话已失效。'
+    file:'05-session.md',label:'会话管理',attachment:'Web 安全评审清单'
   },
   {
-    file:'06-report.md',label:'报告复测',attachment:'渗透测试报告模板',
-    question:'修复后，小林看不到小夏的借阅单，但也看不到自己的了。报告该怎么写？',
-    options:['未授权访问被拒绝，直接关闭问题','所有读者的数据都已泄露','拒绝用例通过，正常业务回归失败，需要继续修复'],answer:2,
-    why:'修复既要阻止错误访问，也要允许正常访问。两组对照缺一不可，报告只覆盖实际验证过的范围。'
+    file:'06-report.md',label:'报告复测',attachment:'渗透测试报告模板'
   }
 ].map(unit=>({...unit,file:'security/notes/'+unit.file}));
 function unitLink(unit){
   return notes.some(n=>n.path===unit.file)?'#note/'+encodeURIComponent(unit.file):'#notes';
 }
+function routeLinks(active){
+  return `<div class="routeLinks" role="group" aria-label="切换学习路线">
+    <a href="#route" ${active==='route'?'aria-current="page"':''}>${icon('shield',17)}攻防基础 · 6 课</a>
+    <a href="#ctf" ${active==='ctf'?'aria-current="page"':''}>${icon('flag',17)}CTF 入门 · 8 周</a>
+  </div>`;
+}
 function courseView(){
   document.title='学习路线 · YYY 的安全手记';
   view.className='reading journey';
-  view.innerHTML=`<h1>学习路线</h1><p>跟随「海岛图书馆」的模拟评估，完成六个主题后再做自测。</p>
+  view.innerHTML=`<h1>学习路线</h1>${routeLinks('route')}<p>跟随「海岛图书馆」的模拟评估，依次阅读六篇攻防基础笔记。</p>
     <div class="notesList">${course.map((unit,i)=>{
       const n=notes.find(n=>n.path===unit.file);
       return n ? `<a class="note card" href="${unitLink(unit)}"><span class="tile mint">0${i+1}</span><div><small>${unit.label}</small><h3>${esc(n.title)}</h3></div>${icon('next',18)}</a>`:'';
     }).join('')}</div>
-    <a class="primary" href="#quiz">开始案例自测 ${icon('arrow',18)}</a>`;
+    <a class="primary" href="#ctf">阅读 CTF 入门路线 ${icon('arrow',18)}</a>`;
 }
-let current=0,answers=[];
-function quizView(){
-  document.title='案例自测 · YYY 的安全手记';
-  view.className='reading journey';
-  const total=course.length, q=course[current];
-  if(!q){
-    const wrong=course.filter((unit,i)=>answers[i]!==unit.answer);
-    view.innerHTML=`<h1>答对 ${total-wrong.length} / ${total} 题</h1><p>${wrong.length?'可以先复习下面的主题，再做一次自测。':'全部答对了！去资源库下载练习包，试试独立完成一份值班摘要。'}</p>
-      <div class="notesList">${wrong.map(unit=>`<a class="note card" href="${unitLink(unit)}"><div><h3>${unit.label}</h3><p>${unit.why}</p></div>${icon('next')}</a>`).join('')}</div>
-      <div class="quizFooter"><a href="#resources">查看资源库</a><button class="primary" id="restart">再做一次</button></div>`;
-    $('#restart').onclick=()=>{current=0;answers=[];quizView();$('#main').focus()};
-    return;
-  }
-  const choice=answers[current], locked=choice!==undefined;
-  view.innerHTML=`<h1>案例自测</h1><p>海岛图书馆 · 第 ${current+1} / ${total} 题</p>
-    <div class="meter" aria-hidden="true">${course.map((_,i)=>`<i class="${i<=current?'active':''}"></i>`).join('')}</div>
-    <section class="card exercise">
-      <span class="tag mint">${q.label}</span><h2>${q.question}</h2>
-      <div class="choices">${q.options.map((line,i)=>`<button class="option ${locked?(q.answer===i?'right':choice===i?'wrong':''):''}" ${locked?'disabled':''}><b>${'ABC'[i]}</b>${line}${locked&&choice===i?'<small>你的选择</small>':''}</button>`).join('')}</div>
-      ${locked?`<div class="reason" role="status"><strong>${choice===q.answer?'回答正确':'正确答案是 '+ 'ABC'[q.answer]}</strong><p>${q.why}</p></div>`:''}
-      <div class="quizFooter"><a href="${unitLink(q)}">阅读相关笔记</a>${locked?`<button class="primary" id="advance">${current===total-1?'查看结果':'下一题'} ${icon('arrow',17)}</button>`:'<small>选择一项查看解析</small>'}</div>
-    </section>`;
-  view.querySelectorAll('.option').forEach((btn,i)=>btn.onclick=()=>{
-    answers[current]=i;quizView();$('#advance').focus({preventScroll:true});
-    $('.reason').scrollIntoView({block:'nearest'});
-  });
-  if(locked) $('#advance').onclick=()=>{current++;quizView();$('#main').focus();window.scrollTo(0,0)};
+const ctfPath = 'security/notes/ctf-roadmap.md';
+function ctfView(requested){
+  const note = notes.find(n=>n.path===ctfPath);
+  const weeks = note?.text.split(/^## (?=第 [1-8] 周 · )/m).slice(1) || [];
+  if (weeks.length!==8) { article(note); return }
+  const id = requested || 1;
+  previousList = '#ctf/'+id;
+  const titles = weeks.map(chunk=>chunk.split('\n',1)[0].split(' · ')[1]);
+  const title = titles[id-1];
+  const body = weeks[id-1].slice(weeks[id-1].indexOf('\n')+1);
+  document.title = title+' · CTF 入门 · YYY 的安全手记';
+  view.className='ctf';
+  const handout = '#note/'+encodeURIComponent(ctfPath);
+  view.innerHTML=`<div class="ctfTop"><h1>学习路线</h1>${routeLinks('ctf')}</div>
+    <div class="readerTop"><p>CTF 入门 · 每周 3 天，每天 45～60 分钟</p><a href="${ctfPath}" download>${icon('download',17)}下载讲义</a></div>
+    <div class="ctfGrid"><aside class="card">
+      <div class="weekList">${titles.map((t,j)=>`<a href="#ctf/${j+1}" ${id===j+1?'aria-current="step"':''}><span>0${j+1}</span>${esc(t)}</a>`).join('')}</div>
+      <select aria-label="选择周次">${titles.map((t,j)=>`<option value="${j+1}" ${id===j+1?'selected':''}>第 ${j+1} 周 · ${esc(t)}</option>`).join('')}</select>
+    </aside>
+    <article class="card">
+      <div class="weekTitle"><span class="tag mint">第 ${id} 周</span><h2>${esc(title)}</h2></div>
+      <div class="prose">${md.render(body)}</div>
+      <div class="readerTop nextStep">
+        <a href="${id===1?handout:'#ctf/'+(id-1)}">${id===1?'阅读完整讲义':'← 上一周'}</a>
+        <a href="${id===8?'#resources':'#ctf/'+(id+1)}">${id===8?'前往资源库':'下一周 →'}</a>
+      </div>
+    </article></div>`;
+  $('.ctf select').onchange = event=>{ location.hash='ctf/'+event.target.value };
+  resolveLinks(note);
 }
 
 function route() {
-  const hash = location.hash.slice(1);
-  const next = hash.startsWith('note/')?'note':['notes','resources','about','quiz','route'].includes(hash)?hash:'home';
+  const hash = location.hash==='#quiz' ? 'route' : location.hash.slice(1);
+  const ctf = /^ctf(?:\/([1-8]))?$/.exec(hash);
+  const next = ctf?'ctf':hash.startsWith('note/')?'note':['notes','resources','about','route'].includes(hash)?hash:'home';
   if (hash === 'main') { $('#main').focus(); return }
-  if (['notes','home','quiz','route'].includes(page)) previousList = '#'+page;
+  if (['notes','home','route'].includes(page)) previousList = '#'+page;
   if (page !== 'note' && next !== 'note') { filter = ''; if (page!=='home') input.value='' }
   if (page==='note' && '#'+next !== previousList) {filter='';input.value=''}
   page = next;
   document.title = '网络攻防与渗透测试 · YYY 的安全手记';
   document.querySelectorAll('nav a').forEach(a=>{
-    if (a.hash==='#'+(['note','route'].includes(page)?'notes':page)) a.setAttribute('aria-current','page');
+    if (a.hash==='#'+(page==='note'?'notes':page==='ctf'?'route':page)) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
   $('#intro').hidden = $('#shelf').hidden = search.hidden = true;
   if (page==='note') {
     article(notes.find(n=>'note/'+encodeURIComponent(n.path) === hash));
-  } else if (page==='quiz') { quizView() }
+  }
   else if (page==='route') { courseView() }
+  else if (page==='ctf') { ctfView(Number(ctf[1])) }
   else if (page==='about') {
     document.title = '关于我 · YYY 的安全手记';
     view.className = 'reading';
-    view.innerHTML = `<article class="card about"><img src="assets/cyber.webp" alt=""><h1>你好，我是 YYY</h1><p>这里记录我学习网络攻防与授权渗透测试的过程。我关心三个问题：系统应该允许谁做什么？日志能证明什么？修复后业务还能正常工作吗？</p><p>从<a href="#route">学习路线</a>进入「海岛图书馆」案例，读完后可以<a href="#quiz">做一次自测</a>。<a href="#resources">资源库</a>中的日志和身份都是虚构的。练习限本地模拟环境及明确授权的范围。</p><a class="return" href="https://github.com/${repo.split('/')[0]}" target="_blank" rel="noopener">${icon('github')}我的 GitHub ${icon('external',16)}</a></article>`;
+    view.innerHTML = `<article class="card about"><img src="assets/cyber.webp" alt=""><h1>你好，我是 YYY</h1><p>这里存放我的网络攻防笔记、CTF 学习记录和常用资料。你可以在<a href="#notes">学习笔记</a>里按标签查阅文章，也可以从<a href="#resources">资源库</a>下载文件。</p><p><a href="#route">学习路线</a>收录了「海岛图书馆」的六篇案例和<a href="#ctf">八周 CTF 入门讲义</a>。案例与记录均为虚构，练习限于明确授权的范围。</p><a class="return" href="https://github.com/${repo.split('/')[0]}" target="_blank" rel="noopener">${icon('github')}我的 GitHub ${icon('external',16)}</a></article>`;
   } else list();
   window.scrollTo(0,0);
 }
